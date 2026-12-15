@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Eventos</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #edf2ee;
+        --surface: #ffffff;
+        --surface-2: #e2eae3;
+        --ink: #13211a;
+        --ink-soft: #4c5d53;
+        --line: #d3ddd4;
+        --accent: #0d7a4a;
+        --accent-ink: #ffffff;
+        --accent-soft: #d9f0e2;
+        --coral: #e8502f;
+        --coral-soft: #fde3dc;
+        --warn-bg: #fdf0d5;
+        --warn-ink: #7a5410;
+        --err-bg: #fde3dc;
+        --err-ink: #8c2b14;
+        --shadow: 0 2px 10px rgba(19, 33, 26, .08);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1410;
+          --surface: #16211b;
+          --surface-2: #1e2d24;
+          --ink: #e9f2ec;
+          --ink-soft: #a3b8ab;
+          --line: #2a3d31;
+          --accent: #2fbf7f;
+          --accent-ink: #06281a;
+          --accent-soft: #123527;
+          --coral: #ff7a5c;
+          --coral-soft: #3d1e15;
+          --warn-bg: #3a2d10;
+          --warn-ink: #f2cd7e;
+          --err-bg: #3d1e15;
+          --err-ink: #ffb59f;
+          --shadow: 0 2px 10px rgba(0, 0, 0, .35);
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 16px;
+        line-height: 1.45;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3, .display {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        line-height: 1.12;
+        margin: 0;
+      }
+      button { font: inherit; cursor: pointer; }
+      input, select, textarea { font: inherit; color: inherit; }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 20px 16px 96px; }
+
+      /* ---------- topo ---------- */
+      .hero { padding: 10px 2px 4px; }
+      .hero h1 { font-size: clamp(30px, 8vw, 44px); font-weight: 800; letter-spacing: -.01em; }
+      .hero h1 .hl { color: var(--accent); }
+      .hero p { margin: 8px 0 0; color: var(--ink-soft); max-width: 46ch; }
+      .nome-bar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin-top: 16px; font-size: 14px; color: var(--ink-soft);
+      }
+      .nome-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 999px; padding: 5px 6px 5px 12px; color: var(--ink); font-weight: 600;
+      }
+      .nome-chip button {
+        border: 0; background: var(--surface-2); color: var(--ink-soft);
+        border-radius: 999px; padding: 2px 10px; font-size: 13px; min-height: 1.6rem;
+      }
+
+      /* ---------- ações principais ---------- */
+      .acoes { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 20px 0 6px; }
+      @media (min-width: 560px) { .acoes { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); } }
+      .acoes > * { min-width: 0; }
+      .btn-criar {
+        width: 100%; min-width: 0;
+        border: 0; border-radius: var(--radius); padding: 16px 18px;
+        background: var(--accent); color: var(--accent-ink);
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-size: 19px; font-weight: 700; text-align: left;
+        display: flex; align-items: center; gap: 12px; box-shadow: var(--shadow);
+      }
+      .btn-criar > span:last-child { min-width: 0; overflow-wrap: break-word; }
+      .btn-criar small { display: block; font-family: system-ui, sans-serif; font-size: 13px; font-weight: 400; opacity: .85; }
+      .btn-criar .plus {
+        flex: none; width: 38px; height: 38px; border-radius: 12px;
+        background: rgba(255,255,255,.22); display: grid; place-items: center; font-size: 24px; font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) { .btn-criar .plus { background: rgba(0,0,0,.18); } }
+      .codigo-box {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 14px 16px; box-shadow: var(--shadow);
+      }
+      .codigo-box label { font-weight: 700; font-size: 15px; display: block; margin-bottom: 8px; }
+      .codigo-row { display: flex; gap: 8px; }
+      .codigo-row input {
+        flex: 1; min-width: 0; text-transform: uppercase; letter-spacing: .18em; font-weight: 700;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+      }
+      .codigo-row input::placeholder { letter-spacing: .05em; font-weight: 400; text-transform: none; }
+      .btn-sec {
+        border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+        border-radius: 12px; padding: 10px 16px; font-weight: 700;
+      }
+      .codigo-erro { color: var(--err-ink); font-size: 14px; margin: 8px 0 0; display: none; }
+
+      /* ---------- filtros ---------- */
+      .filtros { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 14px; }
+      .filtro {
+        border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+        border-radius: 999px; padding: 7px 14px; font-size: 14px; font-weight: 600;
+      }
+      .filtro[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+      /* ---------- cards ---------- */
+      .lista { display: grid; gap: 12px; }
+      @media (min-width: 640px) { .lista { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px; box-shadow: var(--shadow); text-align: left; width: 100%; color: inherit;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .card:active { transform: scale(.995); }
+      .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .cat {
+        font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+        border-radius: 999px; padding: 3px 10px;
+      }
+      .cat-happy { background: #fde8c8; color: #8a5a00; }
+      .cat-corrida { background: #d7ecfd; color: #14548c; }
+      .cat-barzinho { background: #ead9fb; color: #5b2a99; }
+      .cat-mulheres { background: #fbd9e8; color: #99255c; }
+      .cat-soco { background: #fbd9d0; color: #99331a; }
+      .cat-outro { background: var(--surface-2); color: var(--ink-soft); }
+      @media (prefers-color-scheme: dark) {
+        .cat-happy { background: #3d2d0d; color: #f2cd7e; }
+        .cat-corrida { background: #12314d; color: #9fd0f7; }
+        .cat-barzinho { background: #2c1a47; color: #cfa9f7; }
+        .cat-mulheres { background: #471a30; color: #f7a9cd; }
+        .cat-soco { background: #471f14; color: #f7b09f; }
+      }
+      .quando { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--accent); }
+      .card h3 { font-size: 20px; font-weight: 700; }
+      .meta { display: grid; gap: 3px; font-size: 14px; color: var(--ink-soft); }
+      .meta b { color: var(--ink); font-weight: 600; }
+      .card-foot {
+        margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line);
+        display: flex; align-items: center; gap: 8px; font-size: 14px;
+      }
+      .vao { font-weight: 700; }
+      .voce-vai {
+        margin-left: auto; background: var(--accent-soft); color: var(--accent);
+        font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+      }
+      @media (prefers-color-scheme: dark) { .voce-vai { color: var(--accent); } }
+
+      .estado {
+        background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 28px 20px; text-align: center; color: var(--ink-soft);
+      }
+      .estado h3 { color: var(--ink); font-size: 20px; margin-bottom: 6px; }
+      .estado p { margin: 0 auto 14px; max-width: 40ch; }
+      .aviso {
+        border-radius: var(--radius); padding: 16px 18px; margin: 14px 0;
+        background: var(--err-bg); color: var(--err-ink);
+      }
+      .aviso b { display: block; margin-bottom: 2px; }
+      .aviso button { margin-top: 10px; }
+      .carregando { text-align: center; color: var(--ink-soft); padding: 36px 0; }
+
+      /* ---------- telas (detalhe / criar) ---------- */
+      .tela { display: none; }
+      .tela.ativa { display: block; }
+      .voltar {
+        border: 0; background: none; color: var(--accent); font-weight: 700;
+        padding: 8px 0; font-size: 15px;
+      }
+      .detalhe-card, .form-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; box-shadow: var(--shadow);
+      }
+      .detalhe-card h2, .form-card h2 { font-size: 28px; font-weight: 800; margin: 10px 0 6px; }
+      .descricao { color: var(--ink-soft); white-space: pre-wrap; margin: 12px 0 0; }
+      .info-grid { display: grid; gap: 10px; margin-top: 18px; }
+      @media (min-width: 560px) { .info-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+      .info { background: var(--bg); border-radius: 14px; padding: 12px 14px; }
+      .info span { display: block; font-size: 12px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; color: var(--ink-soft); }
+      .info b { font-size: 16px; }
+      .privado-tag {
+        display: inline-block; background: var(--warn-bg); color: var(--warn-ink);
+        font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px;
+      }
+      .quem-vai { margin-top: 24px; }
+      .quem-vai h3 { font-size: 19px; font-weight: 700; margin-bottom: 10px; }
+      .pessoas { display: flex; flex-wrap: wrap; gap: 8px; }
+      .pessoa {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+        padding: 4px 14px 4px 4px; font-weight: 600; font-size: 14px;
+      }
+      .pessoa .ini {
+        width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 13px;
+      }
+      .pessoa.eu { border-color: var(--accent); }
+      .ninguem { color: var(--ink-soft); margin: 0; }
+      .detalhe-acoes { margin-top: 24px; display: grid; gap: 10px; }
+      .btn-vou {
+        border: 0; border-radius: 14px; padding: 15px; background: var(--accent); color: var(--accent-ink);
+        font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 19px; font-weight: 700;
+      }
+      .btn-nao-vou {
+        border: 1px solid var(--line); border-radius: 14px; padding: 13px;
+        background: none; color: var(--coral); font-weight: 700;
+      }
+      button[disabled] { opacity: .55; cursor: wait; }
+
+      /* ---------- formulário ---------- */
+      .campo { margin-top: 16px; }
+      .campo label { display: block; font-weight: 700; font-size: 14px; margin-bottom: 6px; }
+      .campo .dica { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+      .campo input, .campo select, .campo textarea {
+        width: 100%; background: var(--bg); border: 1px solid var(--line);
+        border-radius: 12px; padding: 11px 12px;
+      }
+      .campo textarea { min-height: 84px; resize: vertical; }
+      .visibilidade { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+      .vis-opcao {
+        border: 2px solid var(--line); border-radius: 14px; padding: 12px; background: var(--bg);
+        text-align: left; color: inherit;
+      }
+      .vis-opcao b { display: block; font-size: 15px; }
+      .vis-opcao span { font-size: 13px; color: var(--ink-soft); }
+      .vis-opcao[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+      .form-erro { color: var(--err-ink); font-size: 14px; margin-top: 12px; display: none; }
+
+      .sucesso { text-align: center; padding: 8px 0 2px; }
+      .sucesso h2 { font-size: 26px; font-weight: 800; }
+      .sucesso p { color: var(--ink-soft); }
+      .codigo-grande {
+        font-family: "Bricolage Grotesque", system-ui, sans-serif;
+        font-size: 42px; font-weight: 800; letter-spacing: .22em; text-indent: .22em;
+        background: var(--bg); border: 2px dashed var(--accent); border-radius: 16px;
+        padding: 16px 8px; margin: 16px 0 12px;
+      }
+
+      /* ---------- diálogo do nome ---------- */
+      dialog {
+        border: 1px solid var(--line); border-radius: 20px; background: var(--surface); color: var(--ink);
+        padding: 24px; width: min(92vw, 400px); box-shadow: var(--shadow);
+      }
+      dialog::backdrop { background: rgba(10, 18, 14, .55); }
+      dialog h2 { font-size: 23px; font-weight: 800; margin-bottom: 6px; }
+      dialog p { color: var(--ink-soft); margin: 0 0 14px; }
+      dialog input {
+        width: 100%; background: var(--bg); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px;
+      }
+      .dialog-acoes { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; margin-top: 16px; }
+      .btn-primario {
+        border: 0; border-radius: 12px; padding: 12px; background: var(--accent); color: var(--accent-ink); font-weight: 700;
+      }
+      .toast {
+        position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+        bottom: calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        background: var(--ink); color: var(--bg); border-radius: 999px; padding: 11px 20px;
+        font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none;
+        transition: opacity .25s, transform .25s; max-width: 92vw; text-align: center; z-index: 50;
+      }
+      .toast.mostra { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } .card:active { transform: none; } }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ============ TELA INICIAL ============ -->
+      <section id="tela-inicio" class="tela ativa">
+        <div class="hero">
+          <h1>O que vai <span class="hl">rolar</span>?</h1>
+          <p>Happy hour, corrida, barzinho, rolê só das mulheres, sair no soco… Cria um evento, chama a galera e vê quem vai.</p>
+          <div class="nome-bar" id="nome-bar"></div>
+        </div>
+
+        <div class="acoes">
+          <button class="btn-criar" id="btn-abrir-criar" type="button">
+            <span class="plus" aria-hidden="true">+</span>
+            <span>Criar evento<small>Público pra todo mundo ou privado com código</small></span>
+          </button>
+          <form class="codigo-box" id="form-codigo">
+            <label for="input-codigo">Tenho um código</label>
+            <div class="codigo-row">
+              <input id="input-codigo" type="text" placeholder="Ex.: K7M2PX" autocomplete="off" autocapitalize="characters" maxlength="12" />
+              <button class="btn-sec" type="submit" id="btn-codigo">Entrar</button>
+            </div>
+            <p class="codigo-erro" id="codigo-erro"></p>
+          </form>
+        </div>
+
+        <div class="filtros" id="filtros" role="group" aria-label="Filtrar por categoria"></div>
+
+        <div id="aviso-lista"></div>
+        <div class="lista" id="lista"></div>
+        <div id="estado-lista"></div>
+      </section>
+
+      <!-- ============ DETALHE ============ -->
+      <section id="tela-detalhe" class="tela">
+        <button class="voltar" type="button" data-voltar>← Voltar pros eventos</button>
+        <div id="detalhe-conteudo"></div>
+      </section>
+
+      <!-- ============ CRIAR ============ -->
+      <section id="tela-criar" class="tela">
+        <button class="voltar" type="button" data-voltar>← Voltar pros eventos</button>
+        <div class="form-card" id="criar-conteudo">
+          <div id="sucesso-conteudo" hidden></div>
+          <div id="form-conteudo">
+          <h2>Criar evento</h2>
+          <form id="form-criar" novalidate>
+            <div class="campo">
+              <label for="f-titulo">Título</label>
+              <input id="f-titulo" type="text" maxlength="80" placeholder="Ex.: Corrida no parque, sábado cedinho" required />
+            </div>
+            <div class="campo">
+              <label for="f-descricao">Descrição</label>
+              <textarea id="f-descricao" maxlength="600" placeholder="Conta os detalhes: ponto de encontro, o que levar, quanto custa…"></textarea>
+            </div>
+            <div class="campo">
+              <label for="f-categoria">Categoria</label>
+              <select id="f-categoria"></select>
+            </div>
+            <div class="campo">
+              <label for="f-data">Data e hora</label>
+              <input id="f-data" type="datetime-local" required />
+            </div>
+            <div class="campo">
+              <label for="f-local">Local</label>
+              <input id="f-local" type="text" maxlength="120" placeholder="Ex.: Praça da Matriz, Irecê" required />
+            </div>
+            <div class="campo">
+              <label for="f-organizador">Seu nome (organizador)</label>
+              <input id="f-organizador" type="text" maxlength="40" placeholder="Como a galera te conhece" required />
+            </div>
+            <div class="campo">
+              <label>Quem pode ver e se inscrever?</label>
+              <div class="visibilidade">
+                <button type="button" class="vis-opcao" id="vis-publico" aria-pressed="true">
+                  <b>Público</b><span>Aparece na lista, qualquer um se inscreve</span>
+                </button>
+                <button type="button" class="vis-opcao" id="vis-privado" aria-pressed="false">
+                  <b>Privado</b><span>Só quem tiver o código do grupo</span>
+                </button>
+              </div>
+              <p class="dica" id="dica-privado" hidden>Ao criar, você recebe um código curto pra mandar pra galera. Sem o código, ninguém acha o evento.</p>
+            </div>
+            <p class="form-erro" id="form-erro"></p>
+            <div class="detalhe-acoes">
+              <button class="btn-vou" type="submit" id="btn-criar">Criar evento</button>
+            </div>
+          </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <dialog id="dialog-nome">
+      <h2>Como te chamam?</h2>
+      <p>Seu nome aparece na lista de quem vai. Fica salvo neste aparelho, só pedimos uma vez.</p>
+      <form id="form-nome" method="dialog">
+        <input id="input-nome" type="text" maxlength="40" placeholder="Seu nome ou apelido" autocomplete="name" />
+        <div class="dialog-acoes">
+          <button class="btn-sec" type="button" id="btn-nome-cancelar">Agora não</button>
+          <button class="btn-primario" type="submit">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+
+      var SUPABASE_URL = "https://dmqiullxlrvoonxyubwx.supabase.co";
+      var SUPABASE_KEY = "sb_publishable_jimI36bJXFoIoKBFkjNd-A_l8pqZOte";
+
+      var CATEGORIAS = [
+        { nome: "Happy hour", classe: "cat-happy" },
+        { nome: "Corrida", classe: "cat-corrida" },
+        { nome: "Barzinho", classe: "cat-barzinho" },
+        { nome: "Só mulheres", classe: "cat-mulheres" },
+        { nome: "Sair no soco", classe: "cat-soco" },
+        { nome: "Outro", classe: "cat-outro" }
+      ];
+
+      var estado = {
+        filtro: "Todos",
+        eventos: [],
+        contagem: {},   // evento_id -> total de inscritos
+        euVou: {},      // evento_id -> true se meu nome está inscrito
+        atual: null,    // evento aberto no detalhe
+        inscritos: [],
+        publico: true
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      function meuNome() {
+        try { return (localStorage.getItem("eventos_nome") || "").trim(); } catch (e) { return ""; }
+      }
+      function salvarNome(n) {
+        try { localStorage.setItem("eventos_nome", n); } catch (e) {}
+        renderNomeBar();
+      }
+
+      function api(caminho, opcoes) {
+        opcoes = opcoes || {};
+        var headers = {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY,
+          "Content-Type": "application/json"
+        };
+        if (opcoes.prefer) headers["Prefer"] = opcoes.prefer;
+        return fetch(SUPABASE_URL + caminho, {
+          method: opcoes.method || "GET",
+          headers: headers,
+          body: opcoes.body ? JSON.stringify(opcoes.body) : undefined
+        }).then(function (resp) {
+          if (!resp.ok) {
+            return resp.text().then(function (txt) {
+              var err = new Error("HTTP " + resp.status);
+              err.status = resp.status;
+              err.detalhe = txt;
+              throw err;
+            });
+          }
+          if (resp.status === 204) return null;
+          return resp.json();
+        });
+      }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("mostra");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("mostra"); }, 3200);
+      }
+
+      function mostrarTela(id) {
+        ["tela-inicio", "tela-detalhe", "tela-criar"].forEach(function (t) {
+          $(t).classList.toggle("ativa", t === id);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      /* ---------- datas ---------- */
+      function fmtData(iso) {
+        var d = new Date(iso);
+        var dia = d.toLocaleDateString("pt-BR", { weekday: "short", day: "numeric", month: "short" });
+        var hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        return dia.replace(/\./g, "") + " · " + hora;
+      }
+      function fmtDataLonga(iso) {
+        var d = new Date(iso);
+        var dia = d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+        var hora = d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        return dia.charAt(0).toUpperCase() + dia.slice(1) + ", às " + hora;
+      }
+      function quandoRelativo(iso) {
+        var agora = new Date();
+        var d = new Date(iso);
+        var inicioHoje = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate());
+        var inicioDia = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        var dias = Math.round((inicioDia - inicioHoje) / 86400000);
+        if (dias <= 0) return "Hoje";
+        if (dias === 1) return "Amanhã";
+        if (dias < 7) return "Em " + dias + " dias";
+        if (dias < 14) return "Semana que vem";
+        return "";
+      }
+
+      function classeCategoria(nome) {
+        for (var i = 0; i < CATEGORIAS.length; i++) {
+          if (CATEGORIAS[i].nome === nome) return CATEGORIAS[i].classe;
+        }
+        return "cat-outro";
+      }
+
+      /* ---------- nome ---------- */
+      function renderNomeBar() {
+        var nome = meuNome();
+        var bar = $("nome-bar");
+        if (nome) {
+          bar.innerHTML = "Você entra como " +
+            '<span class="nome-chip">' + esc(nome) +
+            '<button type="button" id="btn-trocar-nome">trocar</button></span>';
+          $("btn-trocar-nome").addEventListener("click", function () { pedirNome(); });
+        } else {
+          bar.innerHTML = '<button type="button" class="btn-sec" id="btn-definir-nome">Definir meu nome</button>' +
+            "<span>pra aparecer na lista de quem vai</span>";
+          $("btn-definir-nome").addEventListener("click", function () { pedirNome(); });
+        }
+      }
+
+      var nomeCallback = null;
+      function pedirNome(callback) {
+        nomeCallback = callback || null;
+        $("input-nome").value = meuNome();
+        var dlg = $("dialog-nome");
+        if (typeof dlg.showModal === "function") dlg.showModal();
+        else dlg.setAttribute("open", "");
+        setTimeout(function () { $("input-nome").focus(); }, 50);
+      }
+      $("form-nome").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nome = $("input-nome").value.trim();
+        if (!nome) { $("input-nome").focus(); return; }
+        salvarNome(nome);
+        $("dialog-nome").close();
+        toast("Beleza, " + nome + "!");
+        if (nomeCallback) { var cb = nomeCallback; nomeCallback = null; cb(nome); }
+        renderLista();
+      });
+      $("btn-nome-cancelar").addEventListener("click", function () {
+        nomeCallback = null;
+        $("dialog-nome").close();
+      });
+
+      function garantirNome(callback) {
+        var nome = meuNome();
+        if (nome) callback(nome);
+        else pedirNome(callback);
+      }
+
+      /* ---------- lista ---------- */
+      function renderFiltros() {
+        var nomes = ["Todos"].concat(CATEGORIAS.map(function (c) { return c.nome; }));
+        $("filtros").innerHTML = nomes.map(function (n) {
+          return '<button type="button" class="filtro" data-filtro="' + esc(n) + '" aria-pressed="' +
+            (estado.filtro === n) + '">' + esc(n) + "</button>";
+        }).join("");
+        Array.prototype.forEach.call($("filtros").children, function (btn) {
+          btn.addEventListener("click", function () {
+            estado.filtro = btn.getAttribute("data-filtro");
+            renderFiltros();
+            renderLista();
+          });
+        });
+      }
+
+      function renderLista() {
+        var lista = $("lista");
+        var estadoEl = $("estado-lista");
+        var eventos = estado.eventos.filter(function (ev) {
+          return estado.filtro === "Todos" || ev.categoria === estado.filtro;
+        });
+        if (!eventos.length) {
+          lista.innerHTML = "";
+          estadoEl.innerHTML =
+            '<div class="estado"><h3>' +
+            (estado.filtro === "Todos" ? "Nada rolando por enquanto" : "Nenhum evento de " + esc(estado.filtro.toLowerCase()) + " por aqui") +
+            "</h3><p>Que tal ser a primeira pessoa a marcar alguma coisa? Cria um evento e chama a galera.</p>" +
+            '<button type="button" class="btn-sec" id="btn-vazio-criar">Criar o primeiro evento</button></div>';
+          $("btn-vazio-criar").addEventListener("click", abrirCriar);
+          return;
+        }
+        estadoEl.innerHTML = "";
+        lista.innerHTML = eventos.map(function (ev) {
+          var total = estado.contagem[ev.id] || 0;
+          var rel = quandoRelativo(ev.data_hora);
+          return '<button type="button" class="card" data-evento="' + ev.id + '">' +
+            '<span class="card-top"><span class="cat ' + classeCategoria(ev.categoria) + '">' + esc(ev.categoria) + "</span>" +
+            (rel ? '<span class="quando">' + esc(rel) + "</span>" : "") + "</span>" +
+            "<h3>" + esc(ev.titulo) + "</h3>" +
+            '<span class="meta">' +
+              "<span><b>" + esc(fmtData(ev.data_hora)) + "</b></span>" +
+              "<span>" + esc(ev.local) + "</span>" +
+              "<span>Organizado por " + esc(ev.organizador) + "</span>" +
+            "</span>" +
+            '<span class="card-foot"><span class="vao">' +
+              (total === 0 ? "Ninguém confirmou ainda" : total === 1 ? "1 pessoa vai" : total + " pessoas vão") +
+            "</span>" +
+            (estado.euVou[ev.id] ? '<span class="voce-vai">Você vai</span>' : "") +
+            "</span></button>";
+        }).join("");
+        Array.prototype.forEach.call(lista.children, function (card) {
+          card.addEventListener("click", function () {
+            var id = Number(card.getAttribute("data-evento"));
+            var ev = estado.eventos.filter(function (e) { return e.id === id; })[0];
+            if (ev) abrirDetalhe(ev);
+          });
+        });
+      }
+
+      function carregarEventos() {
+        $("aviso-lista").innerHTML = "";
+        $("estado-lista").innerHTML = '<p class="carregando">Carregando os eventos…</p>';
+        $("lista").innerHTML = "";
+        var agora = new Date().toISOString();
+        return api("/rest/v1/eventos?publico=eq.true&data_hora=gte." + encodeURIComponent(agora) + "&order=data_hora.asc")
+          .then(function (eventos) {
+            estado.eventos = eventos || [];
+            estado.contagem = {};
+            estado.euVou = {};
+            if (!estado.eventos.length) { renderLista(); return; }
+            var ids = estado.eventos.map(function (e) { return e.id; }).join(",");
+            return api("/rest/v1/inscricoes?evento_id=in.(" + ids + ")&select=evento_id,nome")
+              .then(function (insc) {
+                var nome = meuNome().toLowerCase();
+                (insc || []).forEach(function (i) {
+                  estado.contagem[i.evento_id] = (estado.contagem[i.evento_id] || 0) + 1;
+                  if (nome && i.nome.trim().toLowerCase() === nome) estado.euVou[i.evento_id] = true;
+                });
+                renderLista();
+              })
+              .catch(function () { renderLista(); });
+          })
+          .catch(function () {
+            $("estado-lista").innerHTML = "";
+            $("aviso-lista").innerHTML =
+              '<div class="aviso"><b>Não consegui carregar os eventos.</b>' +
+              "Pode ser a internet ou o servidor fora do ar. Tenta de novo em instantes." +
+              '<br><button type="button" class="btn-sec" id="btn-recarregar">Tentar de novo</button></div>';
+            $("btn-recarregar").addEventListener("click", carregarEventos);
+          });
+      }
+
+      /* ---------- detalhe ---------- */
+      function abrirDetalhe(ev) {
+        estado.atual = ev;
+        estado.inscritos = [];
+        mostrarTela("tela-detalhe");
+        renderDetalhe(true);
+        api("/rest/v1/inscricoes?evento_id=eq." + ev.id + "&order=created_at.asc")
+          .then(function (insc) {
+            estado.inscritos = insc || [];
+            renderDetalhe(false);
+          })
+          .catch(function () {
+            renderDetalhe(false, true);
+          });
+      }
+
+      function renderDetalhe(carregando, erroInscritos) {
+        var ev = estado.atual;
+        if (!ev) return;
+        var nome = meuNome();
+        var euVou = nome && estado.inscritos.some(function (i) {
+          return i.nome.trim().toLowerCase() === nome.toLowerCase();
+        });
+        var pessoas = estado.inscritos.map(function (i) {
+          var eu = nome && i.nome.trim().toLowerCase() === nome.toLowerCase();
+          return '<span class="pessoa' + (eu ? " eu" : "") + '"><span class="ini">' +
+            esc(i.nome.trim().charAt(0).toUpperCase()) + "</span>" + esc(i.nome) + (eu ? " (você)" : "") + "</span>";
+        }).join("");
+
+        $("detalhe-conteudo").innerHTML =
+          '<div class="detalhe-card">' +
+            '<span class="cat ' + classeCategoria(ev.categoria) + '">' + esc(ev.categoria) + "</span> " +
+            (ev.publico ? "" : '<span class="privado-tag">Privado · código ' + esc(ev.codigo || "") + "</span>") +
+            "<h2>" + esc(ev.titulo) + "</h2>" +
+            '<div class="info-grid">' +
+              '<div class="info"><span>Quando</span><b>' + esc(fmtDataLonga(ev.data_hora)) + "</b></div>" +
+              '<div class="info"><span>Onde</span><b>' + esc(ev.local) + "</b></div>" +
+              '<div class="info"><span>Organizado por</span><b>' + esc(ev.organizador) + "</b></div>" +
+              '<div class="info"><span>Confirmados</span><b>' +
+                (carregando ? "…" : estado.inscritos.length === 1 ? "1 pessoa" : estado.inscritos.length + " pessoas") +
+              "</b></div>" +
+            "</div>" +
+            (ev.descricao ? '<p class="descricao">' + esc(ev.descricao) + "</p>" : "") +
+            '<div class="quem-vai"><h3>Quem vai</h3>' +
+              (carregando ? '<p class="ninguem">Carregando…</p>'
+                : erroInscritos ? '<p class="ninguem">Não consegui carregar a lista de quem vai. Tenta voltar e abrir de novo.</p>'
+                : estado.inscritos.length ? '<div class="pessoas">' + pessoas + "</div>"
+                : '<p class="ninguem">Ninguém confirmou ainda. Seja a primeira pessoa!</p>') +
+            "</div>" +
+            '<div class="detalhe-acoes">' +
+              (euVou
+                ? '<button type="button" class="btn-nao-vou" id="btn-nao-vou">Não vou mais</button>'
+                : '<button type="button" class="btn-vou" id="btn-vou">Vou!</button>') +
+            "</div>" +
+          "</div>";
+
+        var btnVou = $("btn-vou");
+        if (btnVou) btnVou.addEventListener("click", function () { inscrever(btnVou); });
+        var btnNao = $("btn-nao-vou");
+        if (btnNao) btnNao.addEventListener("click", function () { desinscrever(btnNao); });
+      }
+
+      function inscrever(btn) {
+        garantirNome(function (nome) {
+          btn.disabled = true;
+          btn.textContent = "Confirmando…";
+          api("/rest/v1/inscricoes", {
+            method: "POST",
+            prefer: "return=representation",
+            body: { evento_id: estado.atual.id, nome: nome }
+          }).then(function (rows) {
+            if (rows && rows[0]) estado.inscritos.push(rows[0]);
+            estado.contagem[estado.atual.id] = estado.inscritos.length;
+            estado.euVou[estado.atual.id] = true;
+            renderDetalhe(false);
+            toast("Confirmado! Te vejo lá, " + nome + ".");
+          }).catch(function (err) {
+            btn.disabled = false;
+            btn.textContent = "Vou!";
+            if (err.status === 409) {
+              toast("Você já está na lista desse evento.");
+              abrirDetalhe(estado.atual);
+            } else {
+              toast("Não consegui confirmar. Tenta de novo.");
+            }
+          });
+        });
+      }
+
+      function desinscrever(btn) {
+        var nome = meuNome();
+        if (!nome) return;
+        btn.disabled = true;
+        btn.textContent = "Removendo…";
+        api("/rest/v1/inscricoes?evento_id=eq." + estado.atual.id + "&nome=eq." + encodeURIComponent(nome), {
+          method: "DELETE"
+        }).then(function () {
+          estado.inscritos = estado.inscritos.filter(function (i) {
+            return i.nome.trim().toLowerCase() !== nome.toLowerCase();
+          });
+          estado.contagem[estado.atual.id] = estado.inscritos.length;
+          delete estado.euVou[estado.atual.id];
+          renderDetalhe(false);
+          toast("Você saiu da lista. Fica pra próxima!");
+        }).catch(function () {
+          btn.disabled = false;
+          btn.textContent = "Não vou mais";
+          toast("Não consegui remover. Tenta de novo.");
+        });
+      }
+
+      /* ---------- código de grupo ---------- */
+      $("form-codigo").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var codigo = $("input-codigo").value.trim().toUpperCase();
+        var erro = $("codigo-erro");
+        erro.style.display = "none";
+        if (!codigo) { $("input-codigo").focus(); return; }
+        var btn = $("btn-codigo");
+        btn.disabled = true;
+        btn.textContent = "Buscando…";
+        api("/rest/v1/eventos?codigo=eq." + encodeURIComponent(codigo))
+          .then(function (rows) {
+            btn.disabled = false;
+            btn.textContent = "Entrar";
+            if (rows && rows.length) {
+              $("input-codigo").value = "";
+              abrirDetalhe(rows[0]);
+            } else {
+              erro.textContent = "Não achei nenhum evento com esse código. Confere as letras e tenta de novo.";
+              erro.style.display = "block";
+            }
+          })
+          .catch(function () {
+            btn.disabled = false;
+            btn.textContent = "Entrar";
+            erro.textContent = "Não consegui buscar agora. Confere a internet e tenta de novo.";
+            erro.style.display = "block";
+          });
+      });
+
+      /* ---------- criar ---------- */
+      function gerarCodigo() {
+        var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+        var codigo = "";
+        for (var i = 0; i < 6; i++) codigo += chars.charAt(Math.floor(Math.random() * chars.length));
+        return codigo;
+      }
+
+      function abrirCriar() {
+        $("sucesso-conteudo").hidden = true;
+        $("form-conteudo").hidden = false;
+        mostrarTela("tela-criar");
+        var org = $("f-organizador");
+        if (!org.value && meuNome()) org.value = meuNome();
+        var data = $("f-data");
+        var agora = new Date();
+        agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+        data.min = agora.toISOString().slice(0, 16);
+      }
+      $("btn-abrir-criar").addEventListener("click", abrirCriar);
+
+      function definirVisibilidade(publico) {
+        estado.publico = publico;
+        $("vis-publico").setAttribute("aria-pressed", String(publico));
+        $("vis-privado").setAttribute("aria-pressed", String(!publico));
+        $("dica-privado").hidden = publico;
+      }
+      $("vis-publico").addEventListener("click", function () { definirVisibilidade(true); });
+      $("vis-privado").addEventListener("click", function () { definirVisibilidade(false); });
+
+      $("form-criar").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var erro = $("form-erro");
+        erro.style.display = "none";
+        var titulo = $("f-titulo").value.trim();
+        var descricao = $("f-descricao").value.trim();
+        var categoria = $("f-categoria").value;
+        var dataValor = $("f-data").value;
+        var local = $("f-local").value.trim();
+        var organizador = $("f-organizador").value.trim();
+
+        function falhar(msg, campo) {
+          erro.textContent = msg;
+          erro.style.display = "block";
+          if (campo) $(campo).focus();
+        }
+        if (!titulo) return falhar("Dá um título pro evento.", "f-titulo");
+        if (!dataValor) return falhar("Escolhe a data e a hora.", "f-data");
+        var quando = new Date(dataValor);
+        if (isNaN(quando.getTime()) || quando.getTime() < Date.now() - 60000) {
+          return falhar("Essa data já passou. Escolhe um dia e horário daqui pra frente.", "f-data");
+        }
+        if (!local) return falhar("Diz onde vai ser.", "f-local");
+        if (!organizador) return falhar("Coloca seu nome como organizador.", "f-organizador");
+
+        var codigo = estado.publico ? null : gerarCodigo();
+        var btn = $("btn-criar");
+        btn.disabled = true;
+        btn.textContent = "Criando…";
+
+        api("/rest/v1/eventos", {
+          method: "POST",
+          prefer: "return=representation",
+          body: {
+            titulo: titulo,
+            descricao: descricao || null,
+            categoria: categoria,
+            data_hora: quando.toISOString(),
+            local: local,
+            organizador: organizador,
+            publico: estado.publico,
+            codigo: codigo
+          }
+        }).then(function (rows) {
+          btn.disabled = false;
+          btn.textContent = "Criar evento";
+          var criado = rows && rows[0];
+          if (!meuNome()) salvarNome(organizador);
+          $("form-criar").reset();
+          definirVisibilidade(true);
+          mostrarSucesso(criado, codigo);
+          carregarEventos();
+        }).catch(function () {
+          btn.disabled = false;
+          btn.textContent = "Criar evento";
+          falhar("Não consegui criar o evento agora. Confere a internet e tenta de novo.");
+        });
+      });
+
+      function mostrarSucesso(evento, codigo) {
+        var conteudo = $("sucesso-conteudo");
+        $("form-conteudo").hidden = true;
+        conteudo.hidden = false;
+        conteudo.innerHTML =
+          '<div class="sucesso"><h2>Evento criado!</h2>' +
+          (codigo
+            ? "<p>É privado: só entra quem tiver este código. Manda pra galera do grupo.</p>" +
+              '<div class="codigo-grande">' + esc(codigo) + "</div>" +
+              '<button type="button" class="btn-sec" id="btn-copiar-codigo">Copiar código</button>'
+            : "<p>Ele já está na lista pública, qualquer pessoa pode ver e se inscrever.</p>") +
+          '<div class="detalhe-acoes">' +
+            '<button type="button" class="btn-vou" id="btn-ver-evento">Ver o evento</button>' +
+            '<button type="button" class="btn-nao-vou" id="btn-criar-outro" style="color:var(--ink-soft)">Criar outro</button>' +
+          "</div></div>";
+
+        var btnCopiar = $("btn-copiar-codigo");
+        if (btnCopiar) btnCopiar.addEventListener("click", function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(codigo).then(function () { toast("Código copiado!"); });
+          } else {
+            toast("Código: " + codigo);
+          }
+        });
+        function fecharSucesso() {
+          conteudo.hidden = true;
+          conteudo.innerHTML = "";
+          $("form-conteudo").hidden = false;
+        }
+        $("btn-ver-evento").addEventListener("click", function () {
+          fecharSucesso();
+          if (evento) abrirDetalhe(evento); else mostrarTela("tela-inicio");
+        });
+        $("btn-criar-outro").addEventListener("click", function () {
+          fecharSucesso();
+          abrirCriar();
+        });
+      }
+
+      function preencherCategorias() {
+        $("f-categoria").innerHTML = CATEGORIAS.map(function (c) {
+          return '<option value="' + esc(c.nome) + '">' + esc(c.nome) + "</option>";
+        }).join("");
+      }
+
+      /* ---------- voltar ---------- */
+      Array.prototype.forEach.call(document.querySelectorAll("[data-voltar]"), function (btn) {
+        btn.addEventListener("click", function () {
+          mostrarTela("tela-inicio");
+          carregarEventos();
+        });
+      });
+
+      /* ---------- início ---------- */
+      preencherCategorias();
+      renderFiltros();
+      renderNomeBar();
+      carregarEventos();
+    </script>
+  </body>
+</html>
